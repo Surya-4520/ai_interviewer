@@ -114,6 +114,17 @@ class Interviewer:
 # =========================
 # STREAMLIT APP
 # =========================
+
+# --- Initialize session state keys safely ---
+if 'interviewer' not in st.session_state:
+    st.session_state['interviewer'] = None
+if 'last_answer' not in st.session_state:
+    st.session_state['last_answer'] = None
+if 'score_list' not in st.session_state:
+    st.session_state['score_list'] = []
+if 'interview_complete' not in st.session_state:
+    st.session_state['interview_complete'] = False
+
 st.set_page_config(page_title="AI Interviewer", layout="centered")
 st.title("💼 Professional AI Interviewer")
 
@@ -138,9 +149,9 @@ if uploaded_file:
         st.experimental_rerun()
 
 # --- Interview Flow ---
-if 'interviewer' in st.session_state and not st.session_state.get('interview_complete', False):
+if st.session_state['interviewer'] is not None and not st.session_state['interview_complete']:
     interviewer = st.session_state['interviewer']
-    last_answer = st.session_state.get('last_answer')
+    last_answer = st.session_state['last_answer']
     question_data = interviewer.next_question(last_answer)
 
     st.subheader(f"Question {interviewer.question_count}")
@@ -159,12 +170,14 @@ if 'interviewer' in st.session_state and not st.session_state.get('interview_com
             # Limit to 10 questions
             if interviewer.question_count >= 10:
                 st.session_state['interview_complete'] = True
+
+            # Safe rerun
             st.experimental_rerun()
 
 # --- Final Report ---
-if st.session_state.get('interview_complete', False):
+if st.session_state['interview_complete']:
     st.subheader("📄 Interview Report")
-    scores = st.session_state.get('score_list', [])
+    scores = st.session_state['score_list']
     total_overall = 0
     for idx, q in enumerate(scores):
         st.write(f"**Q{idx+1}:** {q['question']}")
